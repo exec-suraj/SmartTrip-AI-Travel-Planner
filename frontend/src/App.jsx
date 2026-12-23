@@ -1,25 +1,35 @@
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import './App.css'
 
-function App() {
+import Login from './pages/Login'
+import Register from './pages/Register'
+import MyTrips from './pages/MyTrips'
+
+function Home() {
   return (
     <div className="website">
 
       {/* Navigation Bar */}
       <nav className="navbar">
-        <div className="logo">
+        <Link to="/" className="logo">
           🌍 SmartTrip
-        </div>
+        </Link>
 
         <div className="nav-links">
-          <a href="#">Home</a>
-          <a href="#">Explore</a>
-          <a href="#">My Trips</a>
-          <a href="#">About</a>
+          <Link to="/">Home</Link>
+          <a href="#destinations">Explore</a>
+          <Link to="/my-trips">My Trips</Link>
+          <a href="#about">About</a>
         </div>
 
         <div className="nav-buttons">
-          <button className="login-btn">Login</button>
-          <button className="signup-btn">Sign Up</button>
+          <Link to="/login" className="login-btn">
+            Login
+          </Link>
+
+          <Link to="/register" className="signup-btn">
+            Sign Up
+          </Link>
         </div>
       </nav>
 
@@ -27,7 +37,9 @@ function App() {
       <section className="hero-section">
         <div className="hero-content">
 
-          <p className="tagline">YOUR JOURNEY STARTS HERE</p>
+          <p className="tagline">
+            YOUR JOURNEY STARTS HERE
+          </p>
 
           <h1>
             Explore the World.<br />
@@ -39,14 +51,15 @@ function App() {
             travel plans with the power of AI.
           </p>
 
-          <button className="explore-btn">
+          <Link to="/register" className="explore-btn">
             Start Planning →
-          </button>
+          </Link>
 
         </div>
       </section>
-      {/* Popular Destinations Section */}
-      <section className="destinations-section">
+
+      {/* Popular Destinations */}
+      <section className="destinations-section" id="destinations">
 
         <div className="section-heading">
           <p>DISCOVER NEW PLACES</p>
@@ -56,57 +69,97 @@ function App() {
 
         <div className="destination-container">
 
+          {/* Switzerland */}
           <div className="destination-card">
             <img
               src="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600"
               alt="Switzerland"
             />
+
             <div className="destination-info">
               <h3>Switzerland</h3>
               <p>Explore beautiful mountains and peaceful lakes.</p>
-              <button>Explore →</button>
+              <Link to="/register">Explore →</Link>
             </div>
           </div>
 
+          {/* Bali */}
           <div className="destination-card">
             <img
               src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600"
               alt="Bali"
             />
+
             <div className="destination-info">
               <h3>Bali, Indonesia</h3>
               <p>Enjoy tropical beaches and amazing sunsets.</p>
-              <button>Explore →</button>
+              <Link to="/register">Explore →</Link>
             </div>
           </div>
 
+          {/* Paris */}
           <div className="destination-card">
             <img
               src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600"
               alt="Paris"
             />
+
             <div className="destination-info">
               <h3>Paris, France</h3>
               <p>Experience romance, art and beautiful streets.</p>
-              <button>Explore →</button>
+              <Link to="/register">Explore →</Link>
             </div>
           </div>
 
+          {/* Goa */}
           <div className="destination-card">
             <img
               src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=600"
               alt="Goa"
             />
+
             <div className="destination-info">
               <h3>Goa, India</h3>
               <p>Relax on beaches and enjoy coastal adventures.</p>
-              <button>Explore →</button>
+              <Link to="/register">Explore →</Link>
             </div>
           </div>
 
         </div>
       </section>
+
+      {/* About Section */}
+      <section id="about">
+        <h2>About SmartTrip</h2>
+        <p>
+          Your journey, planned smarter with AI.
+        </p>
+      </section>
+
+      {/* Footer */}
+      <footer>
+        <p>© 2026 SmartTrip. Explore the world smarter.</p>
+      </footer>
+
     </div>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+
+        <Route path="/" element={<Home />} />
+
+        <Route path="/login" element={<Login />} />
+
+        <Route path="/register" element={<Register />} />
+
+        <Route path="/my-trips" element={<MyTrips />} />
+
+      </Routes>
+    </BrowserRouter>
   )
 }
 
