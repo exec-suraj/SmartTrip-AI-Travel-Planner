@@ -1,0 +1,91 @@
+.mytrips-page {
+  min-height: 100vh;
+  padding: 50px 7%;
+  background: #f5f9f7;
+  font-family: Arial, sans-serif;
+}
+
+.mytrips-header {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.mytrips-header h1 {
+  color: #176b55;
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.mytrips-header p {
+  color: #666;
+  font-size: 17px;
+}
+
+.mytrips-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 28px;
+}
+
+.mytrip-card {
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s;
+}
+
+.mytrip-card:hover {
+  transform: translateY(-6px);
+}
+
+.mytrip-card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+
+.mytrip-info {
+  padding: 20px;
+}
+
+.mytrip-info h2 {
+  color: #176b55;
+  margin-bottom: 15px;
+}
+
+.mytrip-info p {
+  color: #555;
+  margin: 10px 0;
+}
+
+.mytrip-info button {
+  background: #176b55;
+  color: white;
+  border: none;
+  padding: 11px 20px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.mytrips-empty {
+  text-align: center;
+  margin-top: 45px;
+  color: #555;
+}
+
+.mytrips-empty a {
+  color: #176b55;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  .mytrips-page {
+    padding: 30px 5%;
+  }
+
+  .mytrips-header h1 {
+    font-size: 32px;
+  }
+}
