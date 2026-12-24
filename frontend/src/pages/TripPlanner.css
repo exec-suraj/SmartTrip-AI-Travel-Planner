@@ -1,0 +1,498 @@
+
+/* =================================
+   SMARTTRIP - TRIP PLANNER
+================================= */
+
+/* Global Styling */
+
+.planner-page {
+  min-height: 100vh;
+  background: #f5f8fa;
+  font-family: Arial, sans-serif;
+  color: #172033;
+}
+
+/* =================================
+   NAVIGATION BAR
+================================= */
+
+.planner-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 7%;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.planner-navbar button {
+  border: none;
+  background: transparent;
+  color: #176b55;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 9px 13px;
+  transition: color 0.2s ease;
+}
+
+.planner-navbar button:first-child {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.planner-navbar button:hover {
+  color: #0f766e;
+}
+
+/* =================================
+   HERO SECTION
+================================= */
+
+.planner-hero {
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 65px 20px;
+  text-align: center;
+  color: white;
+
+  background:
+    linear-gradient(
+      rgba(10, 45, 51, 0.75),
+      rgba(10, 45, 51, 0.75)
+    ),
+    url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1600')
+    center/cover no-repeat;
+}
+
+.planner-hero span {
+  color: #a5f3e9;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.planner-hero h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  margin: 18px 0;
+  line-height: 1.2;
+}
+
+.planner-hero p {
+  color: #e0f2f1;
+  font-size: 16px;
+  line-height: 1.7;
+  max-width: 650px;
+}
+
+/* =================================
+   MAIN PLANNER CONTAINER
+================================= */
+
+.planner-container {
+  max-width: 950px;
+  margin: 45px auto;
+  padding: 0 20px 60px;
+}
+
+/* =================================
+   PLANNER FORM
+================================= */
+
+.planner-form {
+  background: #ffffff;
+  padding: 38px;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.07);
+}
+
+.planner-form h2 {
+  color: #176b55;
+  font-size: 28px;
+  margin: 0 0 10px;
+}
+
+.planner-form > p {
+  color: #64748b;
+  font-size: 15px;
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+/* =================================
+   FORM GRID
+================================= */
+
+.planner-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.planner-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.planner-field label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.planner-field input,
+.planner-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #dbe2ea;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #172033;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.planner-field input::placeholder {
+  color: #94a3b8;
+}
+
+.planner-field input:focus,
+.planner-field select:focus {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+.planner-field select {
+  cursor: pointer;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+/* =================================
+   GENERATE TRIP BUTTON
+================================= */
+
+.generate-trip-btn {
+  width: 100%;
+  margin-top: 32px;
+  padding: 17px 20px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: linear-gradient(120deg, #176b55, #0f766e);
+  color: white;
+
+  font-size: 16px;
+  font-weight: bold;
+  font-family: inherit;
+
+  cursor: pointer;
+  transition: transform 0.2s ease,
+              box-shadow 0.2s ease,
+              background 0.2s ease;
+}
+
+.generate-trip-btn:hover {
+  background: linear-gradient(120deg, #115e48, #115e59);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(15, 118, 110, 0.22);
+}
+
+.generate-trip-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =================================
+   ERROR MESSAGE
+================================= */
+
+.planner-error {
+  background: #fff1f1;
+  border: 1px solid #f3caca;
+  color: #b42318;
+
+  padding: 14px 16px;
+  border-radius: 9px;
+
+  margin-top: 22px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =================================
+   SUCCESS MESSAGE
+================================= */
+
+.planner-success {
+  background: #eaf8ef;
+  border: 1px solid #b8e4c6;
+  color: #176b55;
+
+  padding: 14px 16px;
+  border-radius: 9px;
+
+  margin-top: 22px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =================================
+   GENERATED TRIP RESULT
+================================= */
+
+.itinerary-result {
+  margin-top: 32px;
+  padding: 32px;
+
+  background: #ffffff;
+  border-radius: 16px;
+
+  border-top: 5px solid #0f766e;
+
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+
+.itinerary-result > span {
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.itinerary-result h2 {
+  color: #176b55;
+  font-size: 25px;
+  margin: 15px 0;
+}
+
+.itinerary-result > p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-top: 15px;
+}
+
+/* =================================
+   ITINERARY SUMMARY
+================================= */
+
+.itinerary-summary {
+  padding: 22px;
+  margin: 22px 0;
+
+  background: #f0fdfa;
+  border: 1px solid #ccfbf1;
+  border-radius: 12px;
+}
+
+.itinerary-summary p {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 13px 0;
+}
+
+.itinerary-summary strong {
+  color: #176b55;
+}
+
+/* =================================
+   RESULT ACTION BUTTONS
+================================= */
+
+.planner-result-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 25px;
+}
+
+.planner-result-actions button {
+  padding: 13px 20px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #0f766e;
+  color: white;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.planner-result-actions button:hover {
+  background: #115e59;
+}
+
+.planner-home-link {
+  color: #176b55;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 10px;
+}
+
+.planner-home-link:hover {
+  text-decoration: underline;
+}
+
+/* =================================
+   AI NOTICE
+================================= */
+
+.planner-ai-notice {
+  background: #f1f5f9;
+  padding: 13px;
+  border-radius: 8px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 25px;
+}
+
+/* =================================
+   RESPONSIVE DESIGN - TABLETS
+================================= */
+
+@media (max-width: 768px) {
+
+  .planner-hero {
+    min-height: 300px;
+    padding: 50px 20px;
+  }
+
+  .planner-container {
+    margin: 30px auto;
+  }
+
+  .planner-form {
+    padding: 28px;
+  }
+
+  .planner-grid {
+    gap: 18px;
+  }
+
+  .planner-navbar {
+    padding: 15px 4%;
+  }
+
+  .planner-navbar button {
+    padding: 7px;
+    font-size: 13px;
+  }
+
+  .planner-result-actions {
+    align-items: stretch;
+  }
+
+}
+
+/* =================================
+   RESPONSIVE DESIGN - MOBILE
+================================= */
+
+@media (max-width: 600px) {
+
+  .planner-navbar {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .planner-navbar button:first-child {
+    font-size: 21px;
+  }
+
+  .planner-hero {
+    min-height: 270px;
+    padding: 40px 18px;
+  }
+
+  .planner-hero span {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  .planner-hero h1 {
+    font-size: 31px;
+  }
+
+  .planner-hero p {
+    font-size: 14px;
+  }
+
+  .planner-container {
+    padding: 0 14px 40px;
+    margin: 25px auto;
+  }
+
+  .planner-form {
+    padding: 22px 18px;
+    border-radius: 13px;
+  }
+
+  .planner-form h2 {
+    font-size: 23px;
+  }
+
+  .planner-grid {
+    grid-template-columns: 1fr;
+    gap: 19px;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+  .planner-field input,
+  .planner-field select {
+    padding: 13px;
+  }
+
+  .generate-trip-btn {
+    padding: 15px;
+  }
+
+  .itinerary-result {
+    padding: 22px 18px;
+  }
+
+  .itinerary-result h2 {
+    font-size: 21px;
+  }
+
+  .itinerary-summary {
+    padding: 16px;
+  }
+
+  .planner-result-actions {
+    flex-direction: column;
+  }
+
+  .planner-result-actions button,
+  .planner-home-link {
+    width: 100%;
+    text-align: center;
+  }
+
+}

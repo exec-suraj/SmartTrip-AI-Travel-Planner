@@ -1,15 +1,20 @@
+
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import './App.css'
 
+// Import all pages
 import Login from './pages/Login'
 import Register from './pages/Register'
 import MyTrips from './pages/MyTrips'
+import Explore from './pages/Explore'
+import TripPlanner from './pages/TripPlanner'
 
+// HOME PAGE
 function Home() {
   return (
     <div className="website">
 
-      {/* Navigation Bar */}
+      {/* NAVIGATION BAR */}
       <nav className="navbar">
         <Link to="/" className="logo">
           🌍 SmartTrip
@@ -17,7 +22,8 @@ function Home() {
 
         <div className="nav-links">
           <Link to="/">Home</Link>
-          <a href="#destinations">Explore</a>
+          <Link to="/explore">Explore</Link>
+          <Link to="/planner">Plan a Trip</Link>
           <Link to="/my-trips">My Trips</Link>
           <a href="#about">About</a>
         </div>
@@ -33,130 +39,129 @@ function Home() {
         </div>
       </nav>
 
-      {/* Hero Section */}
+      {/* HOME HERO SECTION */}
       <section className="hero-section">
         <div className="hero-content">
+          <h1>Explore the World with SmartTrip</h1>
 
-          <p className="tagline">
-            YOUR JOURNEY STARTS HERE
+          <p>
+            Discover amazing destinations, plan your perfect journey,
+            and create unforgettable travel memories.
           </p>
 
-          <h1>
-            Explore the World.<br />
-            Create Your Story.
-          </h1>
-
-          <p className="hero-description">
-            Discover amazing destinations and create personalized
-            travel plans with the power of AI.
-          </p>
-
-          <Link to="/register" className="explore-btn">
-            Start Planning →
+          <Link to="/explore" className="explore-btn">
+            Explore Destinations →
           </Link>
 
+          <Link to="/planner" className="explore-btn">
+            Start Planning →
+          </Link>
         </div>
       </section>
 
-      {/* Popular Destinations */}
+      {/* FEATURED DESTINATIONS */}
       <section className="destinations-section" id="destinations">
+        <h2>Popular Destinations</h2>
 
-        <div className="section-heading">
-          <p>DISCOVER NEW PLACES</p>
-          <h2>Popular Destinations</h2>
-          <span>Find your next favourite destination.</span>
-        </div>
+        <p>
+          Find inspiration for your next adventure.
+        </p>
 
         <div className="destination-container">
 
-          {/* Switzerland */}
           <div className="destination-card">
             <img
-              src="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600"
-              alt="Switzerland"
-            />
-
-            <div className="destination-info">
-              <h3>Switzerland</h3>
-              <p>Explore beautiful mountains and peaceful lakes.</p>
-              <Link to="/register">Explore →</Link>
-            </div>
-          </div>
-
-          {/* Bali */}
-          <div className="destination-card">
-            <img
-              src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600"
+              src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800"
               alt="Bali"
             />
-
-            <div className="destination-info">
-              <h3>Bali, Indonesia</h3>
-              <p>Enjoy tropical beaches and amazing sunsets.</p>
-              <Link to="/register">Explore →</Link>
-            </div>
+            <h3>Bali, Indonesia</h3>
+            <p>Enjoy beautiful beaches and tropical landscapes.</p>
+            <Link to="/explore">Explore More</Link>
           </div>
 
-          {/* Paris */}
           <div className="destination-card">
             <img
-              src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600"
+              src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800"
               alt="Paris"
             />
-
-            <div className="destination-info">
-              <h3>Paris, France</h3>
-              <p>Experience romance, art and beautiful streets.</p>
-              <Link to="/register">Explore →</Link>
-            </div>
+            <h3>Paris, France</h3>
+            <p>Discover romantic streets and iconic landmarks.</p>
+            <Link to="/explore">Explore More</Link>
           </div>
 
-          {/* Goa */}
           <div className="destination-card">
             <img
-              src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=600"
+              src="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=800"
+              alt="Switzerland"
+            />
+            <h3>Switzerland</h3>
+            <p>Experience stunning mountains and peaceful scenery.</p>
+            <Link to="/explore">Explore More</Link>
+          </div>
+
+          <div className="destination-card">
+            <img
+              src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800"
               alt="Goa"
             />
-
-            <div className="destination-info">
-              <h3>Goa, India</h3>
-              <p>Relax on beaches and enjoy coastal adventures.</p>
-              <Link to="/register">Explore →</Link>
-            </div>
+            <h3>Goa, India</h3>
+            <p>Relax on sunny beaches and enjoy coastal views.</p>
+            <Link to="/explore">Explore More</Link>
           </div>
 
         </div>
+
+        <Link to="/explore" className="explore-btn">
+          View All Destinations →
+        </Link>
       </section>
 
-      {/* About Section */}
-      <section id="about">
+      {/* ABOUT SECTION */}
+      <section id="about" className="about-section">
         <h2>About SmartTrip</h2>
+
         <p>
-          Your journey, planned smarter with AI.
+          SmartTrip helps travelers discover destinations and organize
+          their travel plans in one place. Explore destinations, create
+          your trips, and make your next journey memorable.
         </p>
       </section>
 
-      {/* Footer */}
-      <footer>
-        <p>© 2026 SmartTrip. Explore the world smarter.</p>
+      {/* FOOTER */}
+      <footer className="footer">
+        <p>© 2026 SmartTrip. All rights reserved.</p>
       </footer>
 
     </div>
   )
 }
 
+// MAIN APP
 function App() {
   return (
     <BrowserRouter>
       <Routes>
 
+        {/* HOME */}
         <Route path="/" element={<Home />} />
 
+        {/* EXPLORE DESTINATIONS */}
+        <Route path="/explore" element={<Explore />} />
+
+        {/* TRIP PLANNER */}
+        <Route path="/planner" element={<TripPlanner />} />
+
+        {/* LOGIN */}
         <Route path="/login" element={<Login />} />
 
+        {/* REGISTER */}
         <Route path="/register" element={<Register />} />
 
+        {/* MY TRIPS */}
         <Route path="/my-trips" element={<MyTrips />} />
+
+        {/* UNKNOWN URL */}
+        <Route path="*" element={<Home />} />
 
       </Routes>
     </BrowserRouter>
