@@ -1,7 +1,10 @@
-
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import './TripPlanner.css'
+
+// Backend URL
+// Frontend and backend are running on the same ASUS laptop.
+const API_URL = 'http://localhost:5000'
 
 // Get today's date in local time
 function getTodayDate() {
@@ -25,10 +28,27 @@ function calculateDays(startDate, endDate) {
   return Math.round((end - start) / 86400000) + 1
 }
 
+// Format date without timezone problems
+function formatDate(date) {
+  if (!date) return ''
+
+  const [year, month, day] = date.split('-').map(Number)
+
+  return new Date(year, month - 1, day).toLocaleDateString(
+    'en-IN',
+    {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }
+  )
+}
+
 // Main Trip Planner Component
 function TripPlanner() {
   const navigate = useNavigate()
 
+  // Travel form state
   const [form, setForm] = useState({
     destination: '',
     startingCity: '',
@@ -39,11 +59,15 @@ function TripPlanner() {
     preference: 'Sightseeing'
   })
 
+  // AI itinerary state
   const [itinerary, setItinerary] = useState(null)
+
+  // Messages
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
-  const [saving, setSaving] = useState(false)
+  // Loading state
+  const [loading, setLoading] = useState(false)
 
   // Handle input changes
   const handleChange = (e) => {
@@ -76,12 +100,13 @@ function TripPlanner() {
     setError('')
   }
 
-  // Generate and save trip
-  const handleSubmit = (e) => {
+  // Generate AI itinerary and save trip
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     setError('')
     setMessage('')
+    setItinerary(null)
 
     // Validate destination
     if (!form.destination.trim()) {
@@ -114,113 +139,226 @@ function TripPlanner() {
     // Validate budget
     const budget = Number(form.budget)
 
-    if (!Number.isFinite(budget) || budget <= 0) {
+    if (
+      !Number.isFinite(budget) ||
+      budget <= 0 ||
+      budget > 100000000
+    ) {
       setError('Please enter a valid travel budget.')
       return
     }
 
-    // Calculate number of days
-    const days = calculateDays(form.startDate, form.endDate)
+    // Validate travellers
+    const travelers = Number(form.travelers)
 
-    // Create trip object
-    const newTrip = {
-      id: Date.now().toString(),
-      destination: form.destination.trim(),
-      startingCity: form.startingCity.trim(),
-      startDate: form.startDate,
-      endDate: form.endDate,
-      travelers: form.travelers,
-      budget,
-      preference: form.preference,
-      days,
-      createdAt: new Date().toISOString()
+    if (
+      !Number.isInteger(travelers) ||
+      travelers < 1 ||
+      travelers > 20
+    ) {
+      setError('Please select a valid number of travellers.')
+      return
     }
 
-    // Save to browser storage
-    try {
-      setSaving(true)
+    // Calculate trip duration
+    const days = calculateDays(
+      form.startDate,
+      form.endDate
+    )
 
-      const existingTrips = JSON.parse(
-        localStorage.getItem('smarttrip_trips') || '[]'
+    if (days < 2 || days > 30) {
+      setError('Trip duration must be between 2 and 30 days.')
+      return
+    }
+
+    // Start AI generation
+    setLoading(true)
+
+    try {
+
+      // Send travel details to Express backend
+      const response = await fetch(
+        `${API_URL}/api/trips/generate`,
+        {
+          method: 'POST',
+
+          headers: {
+            'Content-Type': 'application/json'
+          },
+
+          body: JSON.stringify({
+            destination: form.destination.trim(),
+            startingCity: form.startingCity.trim(),
+            startDate: form.startDate,
+            endDate: form.endDate,
+            travelers,
+            budget,
+            preference: form.preference
+          })
+        }
       )
+
+      // Read backend response
+      const data = await response.json()
+
+      // Check response status
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message ||
+          'Unable to generate your AI itinerary.'
+        )
+      }
+
+      // Verify AI response
+      if (
+        typeof data.itinerary !== 'string' ||
+        !data.itinerary.trim()
+      ) {
+        throw new Error(
+          'Gemini returned an empty itinerary. Please try again.'
+        )
+      }
+
+      // Create saved trip object
+      const newTrip = {
+        id: Date.now().toString(),
+
+        destination: form.destination.trim(),
+        startingCity: form.startingCity.trim(),
+
+        startDate: form.startDate,
+        endDate: form.endDate,
+
+        travelers: String(travelers),
+        budget,
+
+        preference: form.preference,
+
+        days: data.days || days,
+
+        // Actual Gemini-generated itinerary
+        aiItinerary: data.itinerary,
+
+        createdAt: new Date().toISOString()
+      }
+
+      // Read existing saved trips
+      let existingTrips = []
+
+      try {
+        existingTrips = JSON.parse(
+          localStorage.getItem('smarttrip_trips') || '[]'
+        )
+      } catch {
+        throw new Error(
+          'Unable to read saved trips. Please check browser storage.'
+        )
+      }
 
       if (!Array.isArray(existingTrips)) {
         throw new Error('Saved trips data is invalid.')
       }
 
-      const updatedTrips = [newTrip, ...existingTrips]
-
+      // Save new trip and its AI itinerary
       localStorage.setItem(
         'smarttrip_trips',
-        JSON.stringify(updatedTrips)
+        JSON.stringify([
+          newTrip,
+          ...existingTrips
+        ])
       )
 
-      // Display saved trip
+      // Display AI result
       setItinerary(newTrip)
 
       setMessage(
-        'Your trip has been successfully saved! 🎉'
+        'Your AI travel itinerary was generated and saved successfully! 🎉'
       )
 
     } catch (err) {
-      console.error('Trip saving error:', err)
 
-      setError(
-        'Unable to save your trip. Please check your browser storage and try again.'
-      )
-    } finally {
-      setSaving(false)
-    }
-  }
+      console.error('Trip generation error:', err)
 
-  // Format date
-  const formatDate = (date) => {
-    return new Date(`${date}T00:00:00`).toLocaleDateString(
-      'en-IN',
-      {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
+      if (err instanceof TypeError) {
+        setError(
+          'Cannot connect to SmartTrip backend. Please make sure the ASUS backend is running at http://localhost:5000.'
+        )
+      } else {
+        setError(
+          err.message || 'Something went wrong. Please try again.'
+        )
       }
-    )
+
+    } finally {
+
+      setLoading(false)
+
+    }
   }
 
   return (
     <div className="planner-page">
 
-      {/* Navigation Bar */}
+      {/* ==============================
+          NAVIGATION BAR
+      ============================== */}
+
       <nav className="planner-navbar">
 
-        <button onClick={() => navigate('/')}>
+        <button
+          type="button"
+          onClick={() => navigate('/')}
+        >
           🌍 SmartTrip
         </button>
 
         <div>
-          <button onClick={() => navigate('/')}>
+
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+          >
             Home
           </button>
 
-          <button onClick={() => navigate('/explore')}>
+          <button
+            type="button"
+            onClick={() => navigate('/explore')}
+          >
             Explore
           </button>
 
-          <button onClick={() => navigate('/my-trips')}>
+          <button
+            type="button"
+            onClick={() => navigate('/my-trips')}
+          >
             My Trips
           </button>
 
-          <button onClick={() => navigate('/login')}>
+          <button
+            type="button"
+            onClick={() => navigate('/login')}
+          >
             Login
           </button>
+
         </div>
 
       </nav>
 
-      {/* Hero Section */}
+      {/* ==============================
+          HERO SECTION
+      ============================== */}
+
       <section className="planner-hero">
 
-        <span>YOUR NEXT ADVENTURE STARTS HERE</span>
+        <span>
+          YOUR NEXT ADVENTURE STARTS HERE
+        </span>
 
-        <h1>Plan Your Dream Trip ✈️</h1>
+        <h1>
+          Plan Your Dream Trip ✈️
+        </h1>
 
         <p>
           Tell us what you love. Let's plan your perfect journey.
@@ -228,7 +366,10 @@ function TripPlanner() {
 
       </section>
 
-      {/* Main Planner Section */}
+      {/* ==============================
+          MAIN PLANNER SECTION
+      ============================== */}
+
       <section className="planner-container">
 
         <form
@@ -236,15 +377,19 @@ function TripPlanner() {
           onSubmit={handleSubmit}
         >
 
-          <h2>Travel Details</h2>
+          <h2>
+            Travel Details
+          </h2>
 
           <p>
-            Enter your travel information below.
+            Enter your travel information and let Gemini AI
+            create your personalized travel itinerary.
           </p>
 
           <div className="planner-grid">
 
             {/* Destination */}
+
             <div className="planner-field">
 
               <label htmlFor="destination">
@@ -258,12 +403,14 @@ function TripPlanner() {
                 placeholder="e.g. Goa, Paris, Bali"
                 value={form.destination}
                 onChange={handleChange}
+                maxLength={100}
                 required
               />
 
             </div>
 
             {/* Starting City */}
+
             <div className="planner-field">
 
               <label htmlFor="startingCity">
@@ -277,12 +424,14 @@ function TripPlanner() {
                 placeholder="e.g. Pune, Mumbai"
                 value={form.startingCity}
                 onChange={handleChange}
+                maxLength={100}
                 required
               />
 
             </div>
 
             {/* Start Date */}
+
             <div className="planner-field">
 
               <label htmlFor="startDate">
@@ -302,6 +451,7 @@ function TripPlanner() {
             </div>
 
             {/* End Date */}
+
             <div className="planner-field">
 
               <label htmlFor="endDate">
@@ -321,6 +471,7 @@ function TripPlanner() {
             </div>
 
             {/* Travellers */}
+
             <div className="planner-field">
 
               <label htmlFor="travelers">
@@ -333,17 +484,37 @@ function TripPlanner() {
                 value={form.travelers}
                 onChange={handleChange}
               >
-                <option value="1">1 Traveller</option>
-                <option value="2">2 Travellers</option>
-                <option value="3">3 Travellers</option>
-                <option value="4">4 Travellers</option>
-                <option value="5">5 Travellers</option>
-                <option value="6">6+ Travellers</option>
+
+                <option value="1">
+                  1 Traveller
+                </option>
+
+                <option value="2">
+                  2 Travellers
+                </option>
+
+                <option value="3">
+                  3 Travellers
+                </option>
+
+                <option value="4">
+                  4 Travellers
+                </option>
+
+                <option value="5">
+                  5 Travellers
+                </option>
+
+                <option value="6">
+                  6+ Travellers
+                </option>
+
               </select>
 
             </div>
 
             {/* Budget */}
+
             <div className="planner-field">
 
               <label htmlFor="budget">
@@ -356,6 +527,7 @@ function TripPlanner() {
                 name="budget"
                 placeholder="e.g. 30000"
                 min="1"
+                max="100000000"
                 value={form.budget}
                 onChange={handleChange}
                 required
@@ -364,6 +536,7 @@ function TripPlanner() {
             </div>
 
             {/* Travel Preference */}
+
             <div className="planner-field full-width">
 
               <label htmlFor="preference">
@@ -376,6 +549,7 @@ function TripPlanner() {
                 value={form.preference}
                 onChange={handleChange}
               >
+
                 <option value="Sightseeing">
                   Sightseeing
                 </option>
@@ -399,6 +573,7 @@ function TripPlanner() {
                 <option value="Shopping">
                   Shopping
                 </option>
+
               </select>
 
             </div>
@@ -406,45 +581,71 @@ function TripPlanner() {
           </div>
 
           {/* Error Message */}
+
           {error && (
-            <div className="planner-error" role="alert">
-              {error}
+
+            <div
+              className="planner-error"
+              role="alert"
+            >
+              <strong>Something went wrong:</strong>
+              <p>{error}</p>
             </div>
+
           )}
 
           {/* Success Message */}
+
           {message && (
-            <div className="planner-success" role="status">
+
+            <div
+              className="planner-success"
+              role="status"
+            >
               {message}
             </div>
+
           )}
 
-          {/* Submit Button */}
+          {/* Generate AI Button */}
+
           <button
             className="generate-trip-btn"
             type="submit"
-            disabled={saving}
+            disabled={loading}
           >
-            {saving
-              ? 'Saving Your Trip...'
-              : 'Generate My Trip ✨'}
+
+            {loading
+              ? '✨ Gemini AI is planning your trip...'
+              : 'Generate My AI Trip ✨'
+            }
+
           </button>
 
         </form>
 
-        {/* Saved Trip Result */}
+        {/* ==============================
+            AI ITINERARY RESULT
+        ============================== */}
+
         {itinerary && (
 
           <section className="itinerary-result">
 
-            <span>YOUR TRAVEL PLAN</span>
+            <span>
+              YOUR PERSONALIZED TRAVEL PLAN
+            </span>
 
-            <h2>Your Trip Is Saved! 🎉</h2>
+            <h2>
+              Your AI Trip Is Ready! 🎉
+            </h2>
 
             <p>
-              Your travel details have been successfully saved
-              in your SmartTrip browser storage.
+              Gemini AI has generated your travel itinerary.
+              Your trip and itinerary have also been saved in My Trips.
             </p>
+
+            {/* Trip Summary */}
 
             <div className="itinerary-summary">
 
@@ -480,7 +681,7 @@ function TripPlanner() {
 
               <p>
                 <strong>Total Budget:</strong>{' '}
-                ₹{itinerary.budget.toLocaleString('en-IN')}
+                ₹{Number(itinerary.budget).toLocaleString('en-IN')}
               </p>
 
               <p>
@@ -490,29 +691,51 @@ function TripPlanner() {
 
             </div>
 
+            {/* Actual Gemini Itinerary */}
+
+            <div className="generated-itinerary">
+
+              <h3>
+                ✨ Your AI-Generated Daily Itinerary
+              </h3>
+
+              <pre>
+                {itinerary.aiItinerary}
+              </pre>
+
+            </div>
+
+            {/* Result Actions */}
+
             <div className="planner-result-actions">
 
               <button
+                type="button"
                 onClick={() => navigate('/my-trips')}
               >
                 View My Trips →
               </button>
 
               <button
+                type="button"
                 onClick={resetForm}
               >
                 Plan Another Trip
               </button>
 
-              <Link to="/" className="planner-home-link">
+              <Link
+                to="/"
+                className="planner-home-link"
+              >
                 Back to Home
               </Link>
 
             </div>
 
             <p className="planner-ai-notice">
-              AI-generated daily itineraries will be added
-              in our upcoming development stage.
+              Travel prices, transport schedules and opening hours
+              are estimates or recommendations and should be verified
+              before travelling. No booking has been made.
             </p>
 
           </section>
